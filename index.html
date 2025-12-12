@@ -1,474 +1,306 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assam Unani Clinic | Heals with Herbals</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Gesture Controlled 3D Particles</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #050505; font-family: sans-serif; }
+        canvas { display: block; }
+        #video-container { position: absolute; bottom: 20px; right: 20px; width: 200px; height: 150px; border: 2px solid #333; border-radius: 10px; overflow: hidden; transform: scaleX(-1); opacity: 0.8; }
+        #webcam { width: 100%; height: 100%; object-fit: cover; }
+        #ui { position: absolute; top: 20px; left: 20px; color: white; pointer-events: none; }
+        h1 { font-size: 1.2rem; margin: 0 0 5px 0; text-transform: uppercase; letter-spacing: 2px; }
+        p { font-size: 0.85rem; color: #aaa; margin: 0; }
+        .loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 1.5rem; }
+    </style>
+</head>
+<body>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            500: '#10b981',
-                            600: '#059669',
-                            800: '#065f46',
-                            900: '#064e3b',
-                        }
-                    }
-                }
+    <div id="ui">
+        <h1>Gesture Particle System</h1>
+        <p>🖐 Open Hand: Move Particles | 👌 Pinch: Switch Shape</p>
+    </div>
+    <div id="loading" class="loading">Loading AI Models...</div>
+    
+    <div id="video-container">
+        <video id="webcam" autoplay playsinline></video>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/+esm"
             }
         }
     </script>
-</head>
-<body class="bg-gray-50 text-gray-800 font-sans antialiased">
 
-    <!-- Navigation -->
-    <nav class="bg-brand-900 text-white sticky top-0 z-50 shadow-lg">
-        <div class="container mx-auto px-4 py-3">
-            <div class="flex justify-between items-center">
-                <!-- Logo -->
-                <div class="flex items-center space-x-3">
-                    <div class="bg-white text-brand-900 p-2 rounded-full">
-                        <i class="fas fa-leaf text-xl"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-lg md:text-xl font-bold tracking-wide uppercase leading-tight">Assam Unani Clinic</h1>
-                        <p class="text-xs text-brand-100 font-medium">Unani & Ayurveda</p>
-                    </div>
-                </div>
+    <script type="module">
+        import * as THREE from 'three';
+        import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 
-                <!-- Desktop Menu -->
-                <div class="hidden md:flex items-center space-x-8">
-                    <a href="#home" class="hover:text-brand-100 transition duration-300">Home</a>
-                    <a href="#specialties" class="hover:text-brand-100 transition duration-300">Specialties</a>
-                    <a href="#hijama" class="hover:text-brand-100 transition duration-300">Cupping Therapy</a>
-                    <a href="#contact" class="hover:text-brand-100 transition duration-300">Contact</a>
-                    <a href="tel:9613785243" class="bg-brand-500 hover:bg-brand-600 text-white px-5 py-2 rounded-full font-semibold transition shadow-md flex items-center">
-                        <i class="fas fa-phone-alt mr-2"></i> Call Now
-                    </a>
-                </div>
+        // --- Configuration ---
+        const PARTICLE_COUNT = 15000;
+        const PARTICLE_SIZE = 0.08;
+        const INTERACTION_RADIUS = 3.5;
+        const SHAPE_SWITCH_COOLDOWN = 1500; // ms
 
-                <!-- Mobile Menu Button -->
-                <div class="md:hidden">
-                    <button id="mobile-menu-btn" class="focus:outline-none text-white p-2">
-                        <i class="fas fa-bars text-2xl"></i>
-                    </button>
-                </div>
-            </div>
+        // --- Globals ---
+        let scene, camera, renderer;
+        let particles, positions, colors, targetPositions, currentShapeIndex = 0;
+        let handLandmarker, video;
+        let lastVideoTime = -1;
+        let lastSwitchTime = 0;
+        let handPosition = new THREE.Vector3(999, 999, 999); // Start off-screen
+        let isPinching = false;
 
-            <!-- Mobile Menu Dropdown -->
-            <div id="mobile-menu" class="hidden md:hidden mt-4 border-t border-brand-800 pt-4 pb-2">
-                <a href="#home" class="block py-2 px-2 hover:bg-brand-800 rounded transition">Home</a>
-                <a href="#specialties" class="block py-2 px-2 hover:bg-brand-800 rounded transition">Specialties</a>
-                <a href="#hijama" class="block py-2 px-2 hover:bg-brand-800 rounded transition">Cupping Therapy</a>
-                <a href="#contact" class="block py-2 px-2 hover:bg-brand-800 rounded transition">Contact</a>
-                <a href="tel:9613785243" class="block mt-4 text-center bg-brand-500 text-white py-3 rounded-lg font-bold shadow-md">
-                    <i class="fas fa-phone-alt mr-2"></i> Call Now
-                </a>
-            </div>
-        </div>
-    </nav>
+        // --- Initialization ---
+        async function init() {
+            // 1. Three.js Setup
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x050505, 0.02);
 
-    <!-- Hero Section -->
-    <section id="home" class="relative bg-brand-800 h-[500px] flex items-center">
-        <!-- Background Image -->
-        <div class="absolute inset-0 z-0">
-            <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80" 
-                 alt="Herbs Background" 
-                 class="w-full h-full object-cover opacity-30 mix-blend-overlay">
-        </div>
-        
-        <div class="container mx-auto px-4 relative z-10 text-center">
-            <span class="inline-block bg-brand-500 text-white px-4 py-1 rounded-full text-sm font-semibold mb-4 animate-pulse">
-                Natural Healing
-            </span>
-            <h2 class="text-4xl md:text-6xl font-bold text-white mb-4 drop-shadow-md">Heals with Herbals</h2>
-            <p class="text-xl text-brand-100 max-w-2xl mx-auto mb-8 font-light">
-                Restoring your health through the ancient wisdom of Unani & Ayurveda Medicine.
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <a href="tel:9613785243" class="bg-white text-brand-900 hover:bg-gray-100 px-8 py-3 rounded-full text-lg font-bold transition shadow-lg transform hover:-translate-y-1">
-                    Book Appointment
-                </a>
-                <a href="#specialties" class="border-2 border-white text-white hover:bg-white hover:text-brand-900 px-8 py-3 rounded-full text-lg font-bold transition">
-                    Our Treatments
-                </a>
-            </div>
-        </div>
-    </section>
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 15;
 
-    <!-- About Intro -->
-    <section class="py-16 bg-white">
-        <div class="container mx-auto px-4 text-center max-w-3xl">
-            <div class="w-16 h-16 bg-brand-100 rounded-full flex items-center justify-center mx-auto mb-6 text-brand-600">
-                <i class="fas fa-heartbeat text-3xl"></i>
-            </div>
-            <h3 class="text-3xl font-bold text-gray-800 mb-4">Welcome to Assam Unani Clinic</h3>
-            <p class="text-gray-600 text-lg leading-relaxed">
-                Located in Hatigaon, Guwahati, we specialize in treating chronic and acute ailments using natural herbal remedies. 
-                Our approach combines the best of Unani and Ayurveda to treat the root cause of the disease, ensuring a healthy life without side effects.
-            </p>
-        </div>
-    </section>
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.body.appendChild(renderer.domElement);
 
-    <!-- Specialties Section -->
-    <section id="specialties" class="py-16 bg-brand-50">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-12">
-                <h3 class="text-3xl font-bold text-brand-900">Our Specialties</h3>
-                <div class="w-20 h-1 bg-brand-500 mx-auto mt-4 rounded-full"></div>
-            </div>
+            // 2. Particle System Setup
+            const geometry = new THREE.BufferGeometry();
+            positions = new Float32Array(PARTICLE_COUNT * 3);
+            colors = new Float32Array(PARTICLE_COUNT * 3);
+            targetPositions = new Float32Array(PARTICLE_COUNT * 3);
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                
-                <!-- Specialty Card Template -->
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-mars text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Males Sexual Problems</h4>
-                    </div>
-                </div>
+            // Initialize random positions
+            for (let i = 0; i < PARTICLE_COUNT * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 20;
+                colors[i] = 1.0;
+            }
 
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-tint text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Diabetes Care</h4>
-                    </div>
-                </div>
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-wave-square text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Thyroid Disorder</h4>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-fire-alt text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Gastric Problems</h4>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-procedures text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Hepatitis & Liver Cirrhosis</h4>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-dot-circle text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Piles, Fissure & Fistula</h4>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-venus text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">PCOD</h4>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-cookie text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Kidney Stone</h4>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-allergies text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Skin Diseases</h4>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-user-md text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Prostate</h4>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-bolt text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Migraine & Sinusitis</h4>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-wind text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Allergy</h4>
-                    </div>
-                </div>
-                
-                 <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-sun text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Leucoderma</h4>
-                    </div>
-                </div>
-                
-                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition duration-300 border-b-4 border-brand-500 group">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
-                            <i class="fas fa-bone text-xl"></i>
-                        </div>
-                        <h4 class="ml-4 font-bold text-gray-800 text-lg leading-tight">Joint Pain & RA</h4>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- Hijama / Cupping Therapy Section -->
-    <section id="hijama" class="py-20 bg-brand-900 text-white relative overflow-hidden">
-        <!-- Decorative Circle -->
-        <div class="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-brand-800 rounded-full opacity-50 blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-80 h-80 bg-brand-800 rounded-full opacity-50 blur-3xl"></div>
-
-        <div class="container mx-auto px-4 relative z-10">
-            <div class="flex flex-col lg:flex-row items-center gap-12">
-                <div class="lg:w-1/2">
-                    <div class="inline-flex items-center bg-brand-700 px-4 py-1 rounded-full text-sm font-semibold mb-6">
-                        <i class="fas fa-star text-yellow-400 mr-2"></i> Specialized Treatment
-                    </div>
-                    <h2 class="text-4xl md:text-5xl font-bold mb-6">Cupping Therapy (Hijama)</h2>
-                    <p class="text-xl text-brand-100 mb-8 leading-relaxed">
-                        A specialized detoxification therapy done by our expert doctors to promote healing and rejuvenation.
-                    </p>
-                    
-                    <div class="space-y-4">
-                        <div class="flex items-start">
-                            <div class="flex-shrink-0 w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center mt-1">
-                                <i class="fas fa-check"></i>
-                            </div>
-                            <div class="ml-4">
-                                <h4 class="text-lg font-bold">Done by Expert Doctor</h4>
-                                <p class="text-brand-200 text-sm">Professional and hygienic procedure.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start">
-                            <div class="flex-shrink-0 w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center mt-1">
-                                <i class="fas fa-spa"></i>
-                            </div>
-                            <div class="ml-4">
-                                <h4 class="text-lg font-bold">Pain Management</h4>
-                                <p class="text-brand-200 text-sm">Effective for back pain, joint pain, and migraines.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start">
-                            <div class="flex-shrink-0 w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center mt-1">
-                                <i class="fas fa-filter"></i>
-                            </div>
-                            <div class="ml-4">
-                                <h4 class="text-lg font-bold">Detoxification</h4>
-                                <p class="text-brand-200 text-sm">Removes toxins and improves blood circulation.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <a href="tel:9613785243" class="inline-block mt-10 bg-white text-brand-900 hover:bg-gray-100 px-8 py-3 rounded-lg font-bold transition">
-                        Book Hijama Session
-                    </a>
-                </div>
-                
-                <div class="lg:w-1/2">
-                    <div class="bg-white/10 backdrop-blur-md border border-white/20 p-8 rounded-2xl">
-                        <div class="text-center mb-8">
-                            <i class="fas fa-heartbeat text-6xl text-brand-300 mb-4"></i>
-                            <h3 class="text-2xl font-bold">Health Benefits</h3>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4 text-center">
-                            <div class="bg-brand-800/50 p-4 rounded-lg">
-                                <i class="fas fa-running text-2xl mb-2 text-brand-300"></i>
-                                <p class="font-medium">Boosts Immunity</p>
-                            </div>
-                            <div class="bg-brand-800/50 p-4 rounded-lg">
-                                <i class="fas fa-brain text-2xl mb-2 text-brand-300"></i>
-                                <p class="font-medium">Relieves Stress</p>
-                            </div>
-                            <div class="bg-brand-800/50 p-4 rounded-lg">
-                                <i class="fas fa-tint text-2xl mb-2 text-brand-300"></i>
-                                <p class="font-medium">Purifies Blood</p>
-                            </div>
-                            <div class="bg-brand-800/50 p-4 rounded-lg">
-                                <i class="fas fa-bed text-2xl mb-2 text-brand-300"></i>
-                                <p class="font-medium">Better Sleep</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="py-16 bg-white">
-        <div class="container mx-auto px-4">
-            <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
-                <div class="flex flex-col md:flex-row">
-                    <!-- Contact Info -->
-                    <div class="bg-brand-800 p-10 md:w-1/2 text-white">
-                        <h3 class="text-2xl font-bold mb-8">Get In Touch</h3>
-                        
-                        <div class="space-y-8">
-                            <div class="flex items-start">
-                                <i class="fas fa-map-marker-alt text-2xl text-brand-400 mt-1 w-8"></i>
-                                <div>
-                                    <h4 class="font-bold text-lg mb-1">Clinic Address</h4>
-                                    <p class="text-brand-100 leading-relaxed">
-                                        Hatigaon Near Police Station<br>
-                                        Guwahati - 781038 (Assam)
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start">
-                                <i class="fas fa-phone-volume text-2xl text-brand-400 mt-1 w-8"></i>
-                                <div>
-                                    <h4 class="font-bold text-lg mb-1">Contact Number</h4>
-                                    <p class="text-brand-100 text-lg">9613785243</p>
-                                    <p class="text-xs text-brand-300 mt-1">Available on Call & WhatsApp</p>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start">
-                                <i class="fas fa-clock text-2xl text-brand-400 mt-1 w-8"></i>
-                                <div>
-                                    <h4 class="font-bold text-lg mb-1">Working Hours</h4>
-                                    <p class="text-brand-100">Open all days</p>
-                                    <p class="text-xs text-brand-300 mt-1">Please call before visiting</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Social Proof/Trust -->
-                        <div class="mt-12 pt-8 border-t border-brand-700">
-                            <p class="font-medium mb-4">Follow us</p>
-                            <div class="flex space-x-4">
-                                <a href="#" class="w-10 h-10 rounded-full bg-brand-700 flex items-center justify-center hover:bg-brand-600 transition"><i class="fab fa-facebook-f"></i></a>
-                                <a href="#" class="w-10 h-10 rounded-full bg-brand-700 flex items-center justify-center hover:bg-brand-600 transition"><i class="fab fa-instagram"></i></a>
-                                <a href="#" class="w-10 h-10 rounded-full bg-brand-700 flex items-center justify-center hover:bg-brand-600 transition"><i class="fab fa-whatsapp"></i></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Contact Form (Visual) -->
-                    <div class="p-10 md:w-1/2 bg-gray-50">
-                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Book an Appointment</h3>
-                        <form onsubmit="event.preventDefault(); window.location.href='tel:9613785243'" class="space-y-5">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                                <input type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition" placeholder="Enter your name">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-                                <input type="tel" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition" placeholder="Enter your number">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Problem / Query</label>
-                                <textarea class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition h-32" placeholder="Briefly describe your problem"></textarea>
-                            </div>
-                            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-4 rounded-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5">
-                                Call for Appointment
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-gray-900 text-gray-300 py-8">
-        <div class="container mx-auto px-4 text-center">
-            <div class="flex flex-col items-center justify-center mb-6">
-                <div class="bg-brand-900 text-white p-3 rounded-full mb-3">
-                    <i class="fas fa-leaf text-2xl"></i>
-                </div>
-                <h2 class="text-xl font-bold text-white">Assam Unani Clinic</h2>
-                <p class="text-sm text-brand-500">Heals with Herbals</p>
-            </div>
-            
-            <div class="flex flex-wrap justify-center gap-6 mb-8 text-sm">
-                <a href="#home" class="hover:text-white transition">Home</a>
-                <a href="#specialties" class="hover:text-white transition">Specialties</a>
-                <a href="#hijama" class="hover:text-white transition">Cupping Therapy</a>
-                <a href="#contact" class="hover:text-white transition">Contact</a>
-            </div>
-            
-            <div class="border-t border-gray-800 pt-6 text-sm text-gray-500">
-                <p>&copy; <script>document.write(new Date().getFullYear())</script> Assam Unani Clinic. All Rights Reserved.</p>
-                <p class="mt-2 text-xs">Hatigaon, Guwahati, Assam</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Scripts -->
-    <script>
-        // Mobile Menu Toggle
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
-        });
-
-        // Close menu when clicking a link
-        const links = menu.querySelectorAll('a');
-        links.forEach(link => {
-            link.addEventListener('click', () => {
-                menu.classList.add('hidden');
+            const material = new THREE.PointsMaterial({
+                size: PARTICLE_SIZE,
+                vertexColors: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                transparent: true,
+                opacity: 0.8
             });
-        });
-    </script>
-</body>
-</html>
+
+            particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            // 3. Generate Initial Shape
+            setTargetShape('sphere');
+
+            // 4. AI / Webcam Setup
+            await setupMediaPipe();
+            
+            document.getElementById('loading').style.display = 'none';
+            animate();
+        }
+
+        // --- Shape Generators ---
+        function setTargetShape(type) {
+            const positionsArr = [];
+            const colorTarget = new THREE.Color();
+            
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                let x, y, z;
+                
+                if (type === 'sphere') {
+                    // Random point on sphere surface
+                    const u = Math.random();
+                    const v = Math.random();
+                    const theta = 2 * Math.PI * u;
+                    const phi = Math.acos(2 * v - 1);
+                    const r = 6;
+                    x = r * Math.sin(phi) * Math.cos(theta);
+                    y = r * Math.sin(phi) * Math.sin(theta);
+                    z = r * Math.cos(phi);
+                    colorTarget.setHSL(0.6 + Math.random() * 0.1, 0.8, 0.5); // Blueish
+                } 
+                else if (type === 'heart') {
+                    // Parametric Heart
+                    const t = Math.random() * Math.PI * 2;
+                    const r = Math.random() * Math.PI * 2; // distribution
+                    // Using a specific heart formula
+                    x = 16 * Math.pow(Math.sin(t), 3);
+                    y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                    z = (Math.random() - 0.5) * 4; // Thickness
+                    
+                    // Scale down
+                    x *= 0.35; y *= 0.35;
+                    colorTarget.setHSL(0.95, 0.9, 0.5); // Red
+                }
+                else if (type === 'saturn') {
+                    // Planet + Rings
+                    const isRing = Math.random() > 0.4;
+                    if (isRing) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const dist = 7 + Math.random() * 4;
+                        x = Math.cos(angle) * dist;
+                        z = Math.sin(angle) * dist;
+                        y = (Math.random() - 0.5) * 0.5;
+                        
+                        // Tilt the ring
+                        const tilt = 0.4;
+                        const yt = y * Math.cos(tilt) - z * Math.sin(tilt);
+                        const zt = y * Math.sin(tilt) + z * Math.cos(tilt);
+                        y = yt; z = zt;
+                        colorTarget.setHSL(0.1, 0.8, 0.6); // Gold/Orange
+                    } else {
+                        // Planet body
+                        const u = Math.random();
+                        const v = Math.random();
+                        const theta = 2 * Math.PI * u;
+                        const phi = Math.acos(2 * v - 1);
+                        const r = 4;
+                        x = r * Math.sin(phi) * Math.cos(theta);
+                        y = r * Math.sin(phi) * Math.sin(theta);
+                        z = r * Math.cos(phi);
+                        colorTarget.setHSL(0.08, 0.9, 0.5);
+                    }
+                }
+                else if (type === 'flower') {
+                    // Rose/Flower parametric
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.random() * Math.PI;
+                    const r = 4 + 2 * Math.cos(4 * theta) * Math.sin(phi);
+                    x = r * Math.sin(phi) * Math.cos(theta);
+                    y = r * Math.sin(phi) * Math.sin(theta);
+                    z = r * Math.cos(phi) * Math.sin(4*theta); // warped Z
+                    colorTarget.setHSL(0.8, 1.0, 0.6); // Pink/Purple
+                }
+
+                targetPositions[i * 3] = x;
+                targetPositions[i * 3 + 1] = y;
+                targetPositions[i * 3 + 2] = z;
+
+                // We also embed target color into the array for interpolation logic if we wanted detailed color morphing,
+                // but for simplicity, we are setting global color themes or immediate switches.
+                // Let's interactively update colors in the animate loop.
+                colors[i*3] = colorTarget.r;
+                colors[i*3+1] = colorTarget.g;
+                colors[i*3+2] = colorTarget.b;
+            }
+            
+            // Trigger color update in geometry
+            particles.geometry.attributes.color.needsUpdate = true;
+        }
+
+        const shapes = ['sphere', 'heart', 'saturn', 'flower'];
+
+        // --- MediaPipe Setup ---
+        async function setupMediaPipe() {
+            video = document.getElementById('webcam');
+            
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            
+            await new Promise((resolve) => {
+                video.onloadeddata = () => resolve();
+            });
+
+            const vision = await FilesetResolver.forVisionTasks(
+                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/wasm"
+            );
+
+            handLandmarker = await HandLandmarker.createFromOptions(vision, {
+                baseOptions: {
+                    modelAssetPath: `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`,
+                    delegate: "GPU"
+                },
+                runningMode: "VIDEO",
+                numHands: 1
+            });
+        }
+
+        // --- Animation Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const now = performance.now();
+
+            // 1. Process Video Frame
+            if (handLandmarker && video.currentTime !== lastVideoTime) {
+                lastVideoTime = video.currentTime;
+                const results = handLandmarker.detectForVideo(video, now);
+                
+                if (results.landmarks && results.landmarks.length > 0) {
+                    const landmarks = results.landmarks[0];
+                    
+                    // Map Index Finger Tip (Index 8) to 3D Space
+                    // Video coords are 0-1. 0,0 is top-left.
+                    // We map x: [0,1] -> [-10, 10], y: [0,1] -> [6, -6] (flipped Y)
+                    const x = (0.5 - landmarks[8].x) * 25; // Invert X for mirror effect
+                    const y = (0.5 - landmarks[8].y) * 18;
+                    
+                    // Smooth lerp for hand position
+                    handPosition.lerp(new THREE.Vector3(x, y, 0), 0.1);
+
+                    // Detect Pinch (Index Tip 8 vs Thumb Tip 4)
+                    const dx = landmarks[8].x - landmarks[4].x;
+                    const dy = landmarks[8].y - landmarks[4].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+
+                    if (dist < 0.05) { // Pinch threshold
+                        if (!isPinching && now - lastSwitchTime > SHAPE_SWITCH_COOLDOWN) {
+                            // Trigger Shape Switch
+                            currentShapeIndex = (currentShapeIndex + 1) % shapes.length;
+                            setTargetShape(shapes[currentShapeIndex]);
+                            lastSwitchTime = now;
+                            isPinching = true;
+                        }
+                    } else {
+                        isPinching = false;
+                    }
+                } else {
+                    // If no hand, move influence away
+                    handPosition.lerp(new THREE.Vector3(100, 100, 100), 0.05);
+                }
+            }
+
+            // 2. Update Particles
+            const positionsAttribute = particles.geometry.attributes.position;
+            const colorsAttribute = particles.geometry.attributes.color;
+
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                const px = positionsAttribute.getX(i);
+                const py = positionsAttribute.getY(i);
+                const pz = positionsAttribute.getZ(i);
+
+                const tx = targetPositions[i * 3];
+                const ty = targetPositions[i * 3 + 1];
+                const tz = targetPositions[i * 3 + 2];
+
+                // Base movement: Lerp towards target shape
+                // We add some noise based on time for "breathing" effect
+                let vx = (tx - px) * 0.03;
+                let vy = (ty - py) * 0.03;
+                let vz = (tz - pz) * 0.03;
+
+                // Interaction: Repulsion from hand
+                const dx = px - handPosition.x;
+                const dy = py - handPosition.y;
+                const dz = pz - handPosition.z;
+                const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+                if (dist < INTERACTION_RADIUS) {
+                    const force = (INTERACTION_RADIUS - dist) / INTERACTION_RADIUS;
+                    const repulseStrength = 0.8; 
+                    vx += (dx / dist) * force * repulseStrength;
+                    vy += (dy / dist) * force * repulseStrength;
+                    vz += (dz / dist) * force * repulseStrength;
+                    
+                    // Highlight color near hand
+                    colorsAttribute.setXYZ(i, 1, 1, 1); 
+                } else {
+                    // Return to original color slowly
+                    const r
