@@ -3,304 +3,419 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gesture Controlled 3D Particles</title>
+    <title>Christmas Gift Ideas 2025 | Curated Holiday Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
     <style>
-        body { margin: 0; overflow: hidden; background-color: #050505; font-family: sans-serif; }
-        canvas { display: block; }
-        #video-container { position: absolute; bottom: 20px; right: 20px; width: 200px; height: 150px; border: 2px solid #333; border-radius: 10px; overflow: hidden; transform: scaleX(-1); opacity: 0.8; }
-        #webcam { width: 100%; height: 100%; object-fit: cover; }
-        #ui { position: absolute; top: 20px; left: 20px; color: white; pointer-events: none; }
-        h1 { font-size: 1.2rem; margin: 0 0 5px 0; text-transform: uppercase; letter-spacing: 2px; }
-        p { font-size: 0.85rem; color: #aaa; margin: 0; }
-        .loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 1.5rem; }
+        :root {
+            --holiday-red: #D42426;
+            --holiday-green: #165B33;
+            --gold: #D4AF37;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #fdfdfd;
+        }
+        .serif { font-family: 'Playfair Display', serif; }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .hero-gradient {
+            background: radial-gradient(circle at top right, #fff5f5, #ffffff);
+        }
+
+        @keyframes snow {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            z-index: 0;
+            color: #e2e8f0;
+            pointer-events: none;
+            animation: snow linear infinite;
+        }
+
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
     </style>
 </head>
-<body>
+<body class="text-slate-900">
 
-    <div id="ui">
-        <h1>Gesture Particle System</h1>
-        <p>🖐 Open Hand: Move Particles | 👌 Pinch: Switch Shape</p>
-    </div>
-    <div id="loading" class="loading">Loading AI Models...</div>
-    
-    <div id="video-container">
-        <video id="webcam" autoplay playsinline></video>
-    </div>
+    <!-- Snow Particles -->
+    <div id="snow-container"></div>
 
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/+esm"
+    <!-- Navigation -->
+    <nav class="sticky-nav glass border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">C</div>
+                    <span class="text-xl font-extrabold tracking-tight text-slate-900">COSTA<span class="text-red-600">CART</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 font-semibold text-sm uppercase tracking-widest text-slate-600">
+                    <a href="#gift-finder" class="hover:text-red-600 transition">Gift Finder</a>
+                    <a href="#trending" class="hover:text-red-600 transition">Top Picks</a>
+                    <a href="#comparison" class="hover:text-red-600 transition">Comparison</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-red-600 transition shadow-lg shadow-slate-200">
+                        Holiday Deals
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-16 pb-24 hero-gradient">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold tracking-widest uppercase mb-6">
+                ✨ The 2025 Holiday Collection
+            </span>
+            <h1 class="serif text-5xl md:text-7xl lg:text-8xl mb-8 leading-tight">
+                Gift Better, <br/> 
+                <span class="text-red-600">Smile Brighter.</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed">
+                Hand-picked gifts people actually want — based on demand, reviews, and real-world usefulness for the 2025 holiday season.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#gift-finder" class="bg-red-600 text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-red-700 transition-all transform hover:scale-105 shadow-xl shadow-red-200">
+                    🎁 Start Finding Gifts
+                </a>
+                <a href="#comparison" class="bg-white border-2 border-slate-100 px-10 py-4 rounded-full font-bold text-lg hover:border-red-200 transition-all">
+                    Quick Comparison
+                </a>
+            </div>
+        </div>
+        
+        <!-- Decoration -->
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-red-50 rounded-full blur-3xl opacity-50"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-green-50 rounded-full blur-3xl opacity-50"></div>
+    </section>
+
+    <!-- Interactive Section (Bounce Rate Reducer) -->
+    <section id="gift-finder" class="py-24 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div class="glass p-8 md:p-12 rounded-[2.5rem] shadow-2xl shadow-slate-200 border border-slate-100">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold mb-2">Instant Gift Finder</h2>
+                    <p class="text-slate-500">Find the perfect match in seconds.</p>
+                </div>
+                <div class="space-y-4">
+                    <select id="who" class="w-full p-4 rounded-2xl bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-red-500 transition outline-none appearance-none">
+                        <option value="anyone">For Anyone</option>
+                        <option value="tech">For Tech Lovers</option>
+                        <option value="fitness">For Fitness Enthusiasts</option>
+                        <option value="kids">For Kids</option>
+                    </select>
+                    <button onclick="findGifts()" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-lg hover:bg-red-600 transition-colors shadow-lg">
+                        Find My Perfect Gift
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-red-600 p-8 md:p-12 rounded-[2.5rem] text-white shadow-2xl shadow-red-200 text-center">
+                <div class="text-4xl mb-4">🎲</div>
+                <h2 class="text-3xl font-bold mb-2">Feeling Lucky?</h2>
+                <p class="text-red-100 mb-8">Not sure what to buy? Let us pick a top-rated surprise for you.</p>
+                <button onclick="pickGift()" class="bg-white text-red-600 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-red-50 transition shadow-xl">
+                    Pick a Gift for Me
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Product Feed -->
+    <section id="trending" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="serif text-4xl md:text-5xl mb-4">Best Gifts People Love</h2>
+                <p class="text-slate-500">Hand-selected based on real reviews and social trends for 2025.</p>
+            </div>
+
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                
+                <!-- Product: AirPods -->
+                <div class="product-card group bg-white rounded-[2rem] overflow-hidden p-6 border border-slate-100 flex flex-col">
+                    <a href="https://amzn.to/48XQW7e" target="_blank" class="block flex flex-col h-full">
+                        <!-- Buy Link Above Product -->
+                        <div class="bg-green-600 text-white text-center py-4 rounded-xl font-bold hover:bg-green-700 transition mb-6 shadow-md">
+                            Check Price on Amazon
+                        </div>
+                        <div class="relative aspect-square mb-6 bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center">
+                            <img src="https://m.media-amazon.com/images/I/61SUj2aKoEL._SL1500_.jpg" alt="Apple AirPods" class="w-full h-full object-contain group-hover:scale-110 transition duration-500 p-4">
+                            <span class="absolute top-4 left-4 bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase">Top Choice</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-red-600 transition">Apple AirPods (Premium Tech)</h3>
+                        <p class="text-slate-400 text-sm flex-grow">The universal gift for seamless connectivity.</p>
+                    </a>
+                </div>
+
+                <!-- Product: PS5 -->
+                <div class="product-card group bg-white rounded-[2rem] overflow-hidden p-6 border border-slate-100 flex flex-col">
+                    <a href="https://amzn.to/4qarsul" target="_blank" class="block flex flex-col h-full">
+                        <div class="bg-green-600 text-white text-center py-4 rounded-xl font-bold hover:bg-green-700 transition mb-6 shadow-md">
+                            Check Stock on Amazon
+                        </div>
+                        <div class="relative aspect-square mb-6 bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center">
+                            <img src="https://m.media-amazon.com/images/I/51EBzjaDWAL._SL1500_.jpg" alt="PS5" class="w-full h-full object-contain group-hover:scale-110 transition duration-500 p-4">
+                            <span class="absolute top-4 left-4 bg-purple-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase">Gamer's Dream</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-red-600 transition">PlayStation 5 Console</h3>
+                        <p class="text-slate-400 text-sm flex-grow">The ultimate gift for next-gen gaming entertainment.</p>
+                    </a>
+                </div>
+
+                <!-- Product: Air Fryer -->
+                <div class="product-card group bg-white rounded-[2rem] overflow-hidden p-6 border border-slate-100 flex flex-col">
+                    <a href="https://amzn.to/4q4TzLA" target="_blank" class="block flex flex-col h-full">
+                        <div class="bg-green-600 text-white text-center py-4 rounded-xl font-bold hover:bg-green-700 transition mb-6 shadow-md">
+                            View Deals on Amazon
+                        </div>
+                        <div class="relative aspect-square mb-6 bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center">
+                            <img src="https://m.media-amazon.com/images/I/81VavY-KG8L._AC_SL1500_.jpg" alt="Air Fryer" class="w-full h-full object-contain group-hover:scale-110 transition duration-500 p-4">
+                            <span class="absolute top-4 left-4 bg-orange-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase">Kitchen Fav</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-red-600 transition">Premium Digital Air Fryer</h3>
+                        <p class="text-slate-400 text-sm flex-grow">Healthy, fast, and perfect for family cooking.</p>
+                    </a>
+                </div>
+
+                <!-- Product: Fitness Gear -->
+                <div class="product-card group bg-white rounded-[2rem] overflow-hidden p-6 border border-slate-100 flex flex-col">
+                    <a href="https://amzn.to/3MFFANV" target="_blank" class="block flex flex-col h-full">
+                        <div class="bg-green-600 text-white text-center py-4 rounded-xl font-bold hover:bg-green-700 transition mb-6 shadow-md">
+                            Shop Fitness on Amazon
+                        </div>
+                        <div class="relative aspect-square mb-6 bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center">
+                            <img src="https://m.media-amazon.com/images/I/71WYhvuQfbL._AC_SL1497_.jpg" alt="Fitness" class="w-full h-full object-contain group-hover:scale-110 transition duration-500 p-4">
+                            <span class="absolute top-4 left-4 bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase">Health Hero</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-red-600 transition">Elite Fitness Gear Set</h3>
+                        <p class="text-slate-400 text-sm flex-grow">Everything needed for a professional home workout.</p>
+                    </a>
+                </div>
+
+                <!-- Product: Beauty Care -->
+                <div class="product-card group bg-white rounded-[2rem] overflow-hidden p-6 border border-slate-100 flex flex-col">
+                    <a href="https://amzn.to/4pCTDCj" target="_blank" class="block flex flex-col h-full">
+                        <div class="bg-green-600 text-white text-center py-4 rounded-xl font-bold hover:bg-green-700 transition mb-6 shadow-md">
+                            Buy Now on Amazon
+                        </div>
+                        <div class="relative aspect-square mb-6 bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center">
+                            <img src="https://m.media-amazon.com/images/I/81fUgFznfoL._SL1500_.jpg" alt="Beauty" class="w-full h-full object-contain group-hover:scale-110 transition duration-500 p-4">
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-red-600 transition">Luxury Beauty & Skincare Kit</h3>
+                        <p class="text-slate-400 text-sm flex-grow">A complete set for relaxation and self-care.</p>
+                    </a>
+                </div>
+
+                <!-- Product: LEGO -->
+                <div class="product-card group bg-white rounded-[2rem] overflow-hidden p-6 border border-slate-100 flex flex-col">
+                    <a href="https://amzn.to/4ajSVFj" target="_blank" class="block flex flex-col h-full">
+                        <div class="bg-green-600 text-white text-center py-4 rounded-xl font-bold hover:bg-green-700 transition mb-6 shadow-md">
+                            See Set on Amazon
+                        </div>
+                        <div class="relative aspect-square mb-6 bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center">
+                            <img src="https://m.media-amazon.com/images/I/715rpxD-beL._AC_SL1500_.jpg" alt="LEGO" class="w-full h-full object-contain group-hover:scale-110 transition duration-500 p-4">
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-red-600 transition">LEGO Creative Master Set</h3>
+                        <p class="text-slate-400 text-sm flex-grow">Unlimited creativity for kids and hobbyists.</p>
+                    </a>
+                </div>
+
+                <!-- Product: Handheld Console -->
+                <div class="product-card group bg-white rounded-[2rem] overflow-hidden p-6 border border-slate-100 flex flex-col">
+                    <a href="https://amzn.to/3KOf4kS" target="_blank" class="block flex flex-col h-full">
+                        <div class="bg-green-600 text-white text-center py-4 rounded-xl font-bold hover:bg-green-700 transition mb-6 shadow-md">
+                            Check Price on Amazon
+                        </div>
+                        <div class="relative aspect-square mb-6 bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center">
+                            <img src="https://m.media-amazon.com/images/I/51vZFwgK6CL._AC_SL1000_.jpg" alt="Console" class="w-full h-full object-contain group-hover:scale-110 transition duration-500 p-4">
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-red-600 transition">Portable Retro Gaming System</h3>
+                        <p class="text-slate-400 text-sm flex-grow">The ultimate travel companion for gamers.</p>
+                    </a>
+                </div>
+
+                <!-- Product: Blanket -->
+                <div class="product-card group bg-white rounded-[2rem] overflow-hidden p-6 border border-slate-100 flex flex-col">
+                    <a href="https://amzn.to/4iZl3Ql" target="_blank" class="block flex flex-col h-full">
+                        <div class="bg-green-600 text-white text-center py-4 rounded-xl font-bold hover:bg-green-700 transition mb-6 shadow-md">
+                            Get Cozy on Amazon
+                        </div>
+                        <div class="relative aspect-square mb-6 bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center">
+                            <img src="https://m.media-amazon.com/images/I/611DCpUuhfL._AC_SL1500_.jpg" alt="Blanket" class="w-full h-full object-contain group-hover:scale-110 transition duration-500 p-4">
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-red-600 transition">Ultra-Cozy Wearable Blanket</h3>
+                        <p class="text-slate-400 text-sm flex-grow">Stay warm and comfortable all winter long.</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Section -->
+    <section id="comparison" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="serif text-4xl mb-4">Gifts at a Glance</h2>
+                <p class="text-slate-500">Quickly find the best gift for your budget and person.</p>
+            </div>
+
+            <div class="overflow-x-auto glass rounded-3xl border border-slate-100">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-900 text-white">
+                        <tr>
+                            <th class="p-6">Gift Idea</th>
+                            <th class="p-6">Category</th>
+                            <th class="p-6">Best For</th>
+                            <th class="p-6">Check Price</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="p-6 font-bold">Apple AirPods</td>
+                            <td class="p-6 text-slate-500">Tech</td>
+                            <td class="p-6">Everyone</td>
+                            <td class="p-6"><a href="https://amzn.to/48XQW7e" target="_blank" class="text-red-600 font-bold hover:underline">View Deal</a></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="p-6 font-bold">PlayStation 5</td>
+                            <td class="p-6 text-slate-500">Gaming</td>
+                            <td class="p-6">Teens & Adults</td>
+                            <td class="p-6"><a href="https://amzn.to/4qarsul" target="_blank" class="text-red-600 font-bold hover:underline">Check Stock</a></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="p-6 font-bold">Air Fryer</td>
+                            <td class="p-6 text-slate-500">Kitchen</td>
+                            <td class="p-6">Families</td>
+                            <td class="p-6"><a href="https://amzn.to/4q4TzLA" target="_blank" class="text-red-600 font-bold hover:underline">See Price</a></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="p-6 font-bold">Wearable Blanket</td>
+                            <td class="p-6 text-slate-500">Comfort</td>
+                            <td class="p-6">Winter Lovers</td>
+                            <td class="p-6"><a href="https://amzn.to/4iZl3Ql" target="_blank" class="text-red-600 font-bold hover:underline">Buy Now</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Badges -->
+    <section class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="text-center p-6 bg-white rounded-3xl border border-slate-100 shadow-sm">
+                <div class="text-3xl mb-4">⭐</div>
+                <h4 class="font-bold mb-2">4.5+ Rated Only</h4>
+                <p class="text-slate-500 text-sm">We only showcase top-tier products with verified reviews.</p>
+            </div>
+            <div class="text-center p-6 bg-white rounded-3xl border border-slate-100 shadow-sm">
+                <div class="text-3xl mb-4">🔥</div>
+                <h4 class="font-bold mb-2">Trending 2025</h4>
+                <p class="text-slate-500 text-sm">Every item is checked against current holiday demand.</p>
+            </div>
+            <div class="text-center p-6 bg-white rounded-3xl border border-slate-100 shadow-sm">
+                <div class="text-3xl mb-4">✅</div>
+                <h4 class="font-bold mb-2">Stock Checked</h4>
+                <p class="text-slate-500 text-sm">We prioritize items that are available for shipping.</p>
+            </div>
+            <div class="text-center p-6 bg-white rounded-3xl border border-slate-100 shadow-sm">
+                <div class="text-3xl mb-4">🛡️</div>
+                <h4 class="font-bold mb-2">No Gimmicks</h4>
+                <p class="text-slate-500 text-sm">Real utility products that won't end up in the junk drawer.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-12">
+                <div class="flex items-center gap-2 mb-8 md:mb-0">
+                    <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">C</div>
+                    <span class="text-2xl font-extrabold tracking-tight">COSTA<span class="text-red-600">CART</span></span>
+                </div>
+                <div class="flex gap-8 text-slate-400">
+                    <a href="#" class="hover:text-white transition">Home</a>
+                    <a href="#" class="hover:text-white transition">About</a>
+                    <a href="#" class="hover:text-white transition">Privacy</a>
+                    <a href="#" class="hover:text-white transition">Terms</a>
+                    <a href="#" class="hover:text-white transition">Contact</a>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-10 text-center">
+                <p class="text-slate-500 text-sm mb-4 italic">Disclosure: As an Amazon Associate, we earn from qualifying purchases at no extra cost to you. Pricing and availability are subject to change.</p>
+                <p class="text-slate-500 text-sm">&copy; 2025 CostaCart. Professional Gift Guides for Modern Shoppers.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Snow Effect
+        function createSnow() {
+            const container = document.getElementById('snow-container');
+            const count = 50;
+            for(let i=0; i<count; i++) {
+                const snow = document.createElement('div');
+                snow.className = 'snowflake';
+                snow.innerHTML = '❄';
+                snow.style.left = Math.random() * 100 + 'vw';
+                snow.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                snow.style.opacity = Math.random();
+                snow.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                snow.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(snow);
             }
         }
+
+        function findGifts() {
+            const who = document.getElementById('who').value;
+            const btn = event.target;
+            btn.innerText = "Analyzing 2025 Trends...";
+            setTimeout(() => {
+                document.getElementById('trending').scrollIntoView({ behavior: 'smooth' });
+                btn.innerText = "Find My Perfect Gift";
+            }, 800);
+        }
+
+        function pickGift() {
+            const gifts = [
+                'https://amzn.to/48XQW7e',
+                'https://amzn.to/4qarsul',
+                'https://amzn.to/4q4TzLA',
+                'https://amzn.to/3MFFANV',
+                'https://amzn.to/4iZl3Ql'
+            ];
+            const random = gifts[Math.floor(Math.random() * gifts.length)];
+            window.open(random, '_blank');
+        }
+
+        window.onload = createSnow;
     </script>
-
-    <script type="module">
-        import * as THREE from 'three';
-        import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
-
-        // --- Configuration ---
-        const PARTICLE_COUNT = 15000;
-        const PARTICLE_SIZE = 0.08;
-        const INTERACTION_RADIUS = 3.5;
-        const SHAPE_SWITCH_COOLDOWN = 1500; // ms
-
-        // --- Globals ---
-        let scene, camera, renderer;
-        let particles, positions, colors, targetPositions, currentShapeIndex = 0;
-        let handLandmarker, video;
-        let lastVideoTime = -1;
-        let lastSwitchTime = 0;
-        let handPosition = new THREE.Vector3(999, 999, 999); // Start off-screen
-        let isPinching = false;
-
-        // --- Initialization ---
-        async function init() {
-            // 1. Three.js Setup
-            scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0x050505, 0.02);
-
-            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.z = 15;
-
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(window.devicePixelRatio);
-            document.body.appendChild(renderer.domElement);
-
-            // 2. Particle System Setup
-            const geometry = new THREE.BufferGeometry();
-            positions = new Float32Array(PARTICLE_COUNT * 3);
-            colors = new Float32Array(PARTICLE_COUNT * 3);
-            targetPositions = new Float32Array(PARTICLE_COUNT * 3);
-
-            // Initialize random positions
-            for (let i = 0; i < PARTICLE_COUNT * 3; i++) {
-                positions[i] = (Math.random() - 0.5) * 20;
-                colors[i] = 1.0;
-            }
-
-            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-            const material = new THREE.PointsMaterial({
-                size: PARTICLE_SIZE,
-                vertexColors: true,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-                transparent: true,
-                opacity: 0.8
-            });
-
-            particles = new THREE.Points(geometry, material);
-            scene.add(particles);
-
-            // 3. Generate Initial Shape
-            setTargetShape('sphere');
-
-            // 4. AI / Webcam Setup
-            await setupMediaPipe();
-            
-            document.getElementById('loading').style.display = 'none';
-            animate();
-        }
-
-        // --- Shape Generators ---
-        function setTargetShape(type) {
-            const positionsArr = [];
-            const colorTarget = new THREE.Color();
-            
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                let x, y, z;
-                
-                if (type === 'sphere') {
-                    // Random point on sphere surface
-                    const u = Math.random();
-                    const v = Math.random();
-                    const theta = 2 * Math.PI * u;
-                    const phi = Math.acos(2 * v - 1);
-                    const r = 6;
-                    x = r * Math.sin(phi) * Math.cos(theta);
-                    y = r * Math.sin(phi) * Math.sin(theta);
-                    z = r * Math.cos(phi);
-                    colorTarget.setHSL(0.6 + Math.random() * 0.1, 0.8, 0.5); // Blueish
-                } 
-                else if (type === 'heart') {
-                    // Parametric Heart
-                    const t = Math.random() * Math.PI * 2;
-                    const r = Math.random() * Math.PI * 2; // distribution
-                    // Using a specific heart formula
-                    x = 16 * Math.pow(Math.sin(t), 3);
-                    y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
-                    z = (Math.random() - 0.5) * 4; // Thickness
-                    
-                    // Scale down
-                    x *= 0.35; y *= 0.35;
-                    colorTarget.setHSL(0.95, 0.9, 0.5); // Red
-                }
-                else if (type === 'saturn') {
-                    // Planet + Rings
-                    const isRing = Math.random() > 0.4;
-                    if (isRing) {
-                        const angle = Math.random() * Math.PI * 2;
-                        const dist = 7 + Math.random() * 4;
-                        x = Math.cos(angle) * dist;
-                        z = Math.sin(angle) * dist;
-                        y = (Math.random() - 0.5) * 0.5;
-                        
-                        // Tilt the ring
-                        const tilt = 0.4;
-                        const yt = y * Math.cos(tilt) - z * Math.sin(tilt);
-                        const zt = y * Math.sin(tilt) + z * Math.cos(tilt);
-                        y = yt; z = zt;
-                        colorTarget.setHSL(0.1, 0.8, 0.6); // Gold/Orange
-                    } else {
-                        // Planet body
-                        const u = Math.random();
-                        const v = Math.random();
-                        const theta = 2 * Math.PI * u;
-                        const phi = Math.acos(2 * v - 1);
-                        const r = 4;
-                        x = r * Math.sin(phi) * Math.cos(theta);
-                        y = r * Math.sin(phi) * Math.sin(theta);
-                        z = r * Math.cos(phi);
-                        colorTarget.setHSL(0.08, 0.9, 0.5);
-                    }
-                }
-                else if (type === 'flower') {
-                    // Rose/Flower parametric
-                    const theta = Math.random() * Math.PI * 2;
-                    const phi = Math.random() * Math.PI;
-                    const r = 4 + 2 * Math.cos(4 * theta) * Math.sin(phi);
-                    x = r * Math.sin(phi) * Math.cos(theta);
-                    y = r * Math.sin(phi) * Math.sin(theta);
-                    z = r * Math.cos(phi) * Math.sin(4*theta); // warped Z
-                    colorTarget.setHSL(0.8, 1.0, 0.6); // Pink/Purple
-                }
-
-                targetPositions[i * 3] = x;
-                targetPositions[i * 3 + 1] = y;
-                targetPositions[i * 3 + 2] = z;
-
-                // We also embed target color into the array for interpolation logic if we wanted detailed color morphing,
-                // but for simplicity, we are setting global color themes or immediate switches.
-                // Let's interactively update colors in the animate loop.
-                colors[i*3] = colorTarget.r;
-                colors[i*3+1] = colorTarget.g;
-                colors[i*3+2] = colorTarget.b;
-            }
-            
-            // Trigger color update in geometry
-            particles.geometry.attributes.color.needsUpdate = true;
-        }
-
-        const shapes = ['sphere', 'heart', 'saturn', 'flower'];
-
-        // --- MediaPipe Setup ---
-        async function setupMediaPipe() {
-            video = document.getElementById('webcam');
-            
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-            video.srcObject = stream;
-            
-            await new Promise((resolve) => {
-                video.onloadeddata = () => resolve();
-            });
-
-            const vision = await FilesetResolver.forVisionTasks(
-                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/wasm"
-            );
-
-            handLandmarker = await HandLandmarker.createFromOptions(vision, {
-                baseOptions: {
-                    modelAssetPath: `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`,
-                    delegate: "GPU"
-                },
-                runningMode: "VIDEO",
-                numHands: 1
-            });
-        }
-
-        // --- Animation Loop ---
-        function animate() {
-            requestAnimationFrame(animate);
-
-            const now = performance.now();
-
-            // 1. Process Video Frame
-            if (handLandmarker && video.currentTime !== lastVideoTime) {
-                lastVideoTime = video.currentTime;
-                const results = handLandmarker.detectForVideo(video, now);
-                
-                if (results.landmarks && results.landmarks.length > 0) {
-                    const landmarks = results.landmarks[0];
-                    
-                    // Map Index Finger Tip (Index 8) to 3D Space
-                    // Video coords are 0-1. 0,0 is top-left.
-                    // We map x: [0,1] -> [-10, 10], y: [0,1] -> [6, -6] (flipped Y)
-                    const x = (0.5 - landmarks[8].x) * 25; // Invert X for mirror effect
-                    const y = (0.5 - landmarks[8].y) * 18;
-                    
-                    // Smooth lerp for hand position
-                    handPosition.lerp(new THREE.Vector3(x, y, 0), 0.1);
-
-                    // Detect Pinch (Index Tip 8 vs Thumb Tip 4)
-                    const dx = landmarks[8].x - landmarks[4].x;
-                    const dy = landmarks[8].y - landmarks[4].y;
-                    const dist = Math.sqrt(dx*dx + dy*dy);
-
-                    if (dist < 0.05) { // Pinch threshold
-                        if (!isPinching && now - lastSwitchTime > SHAPE_SWITCH_COOLDOWN) {
-                            // Trigger Shape Switch
-                            currentShapeIndex = (currentShapeIndex + 1) % shapes.length;
-                            setTargetShape(shapes[currentShapeIndex]);
-                            lastSwitchTime = now;
-                            isPinching = true;
-                        }
-                    } else {
-                        isPinching = false;
-                    }
-                } else {
-                    // If no hand, move influence away
-                    handPosition.lerp(new THREE.Vector3(100, 100, 100), 0.05);
-                }
-            }
-
-            // 2. Update Particles
-            const positionsAttribute = particles.geometry.attributes.position;
-            const colorsAttribute = particles.geometry.attributes.color;
-
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                const px = positionsAttribute.getX(i);
-                const py = positionsAttribute.getY(i);
-                const pz = positionsAttribute.getZ(i);
-
-                const tx = targetPositions[i * 3];
-                const ty = targetPositions[i * 3 + 1];
-                const tz = targetPositions[i * 3 + 2];
-
-                // Base movement: Lerp towards target shape
-                // We add some noise based on time for "breathing" effect
-                let vx = (tx - px) * 0.03;
-                let vy = (ty - py) * 0.03;
-                let vz = (tz - pz) * 0.03;
-
-                // Interaction: Repulsion from hand
-                const dx = px - handPosition.x;
-                const dy = py - handPosition.y;
-                const dz = pz - handPosition.z;
-                const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
-
-                if (dist < INTERACTION_RADIUS) {
-                    const force = (INTERACTION_RADIUS - dist) / INTERACTION_RADIUS;
-                    const repulseStrength = 0.8; 
-                    vx += (dx / dist) * force * repulseStrength;
-                    vy += (dy / dist) * force * repulseStrength;
-                    vz += (dz / dist) * force * repulseStrength;
-                    
-                    // Highlight color near hand
-                    colorsAttribute.setXYZ(i, 1, 1, 1); 
-                } else {
-                    // Return to original color slowly
-                    const r
+</body>
+</html>
